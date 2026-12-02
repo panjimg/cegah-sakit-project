@@ -25,9 +25,15 @@ class HealthContentSeederTest extends TestCase
 
         $this->assertSame(13, Category::query()->count());
         $this->assertSame(60, Disease::query()->count());
-        $this->assertSame(3, Article::query()->where('status', 'published')->count());
+        $this->assertSame(11, Article::query()->where('status', 'published')->count());
         $this->assertSame(60, Disease::query()->where('status', 'published')->count());
         $this->assertSame(300, PreventionStep::query()->count());
+
+        foreach (Article::query()->where('status', 'published')->get() as $article) {
+            $this->assertStringContainsString('<h3>Sumber &amp; Referensi Medis</h3>', $article->content);
+            $this->assertStringContainsString('<ul>', $article->content);
+            $this->assertStringContainsString('<li><a href="https://', $article->content);
+        }
 
         foreach (Disease::query()->withCount('preventionSteps')->get() as $disease) {
             $this->assertGreaterThanOrEqual(5, $disease->prevention_steps_count, $disease->name);

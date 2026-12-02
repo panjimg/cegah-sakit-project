@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Article;
 use App\Models\Disease;
 use App\Models\PreventionStep;
 use App\Models\Quiz;
 use App\Models\QuizOption;
 use App\Models\SiteVisit;
 use App\Models\User;
+use Database\Seeders\ArticleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -116,10 +118,51 @@ class PublicContentTest extends TestCase
             ->assertSee('Pembahasan contoh.');
     }
 
+    public function test_article_pages_show_featured_content_reading_time_and_medical_references(): void
+    {
+        $this->seed(ArticleSeeder::class);
+        $article = Article::query()->where('status', 'published')->firstOrFail();
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee('Artikel sorotan')
+            ->assertSee('menit baca')
+            ->assertSee('Terverifikasi Referensi Medis');
+
+        $this->get(route('articles.show', $article))
+            ->assertOk()
+            ->assertSee('Salin tautan')
+            ->assertSee('Sumber &amp; Referensi Medis', false)
+            ->assertSee('https://www.who.int/news-room/fact-sheets/detail')
+            ->assertSee('Baca juga');
+    }
+
+    public function test_quiz_index_shows_question_count_and_empty_favorites_has_catalog_links(): void
+    {
+        $category = Category::factory()->create(['name' => 'Kesehatan contoh']);
+        Quiz::factory()->create(['category_id' => $category->id, 'status' => 'published']);
+
+        $this->get(route('quizzes.index'))
+            ->assertOk()
+            ->assertSee('1 pertanyaan tersedia')
+            ->assertSee('Sekitar 1 menit')
+            ->assertSee('Mulai kuis');
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('favorites.index'))
+            ->assertOk()
+            ->assertSee('Belum ada panduan tersimpan')
+            ->assertSee('Jelajahi katalog penyakit')
+            ->assertSee('Baca artikel');
+    }
+
     public function test_static_tools_and_sitemap_are_available(): void
     {
         $this->get(route('tools.bmi'))->assertOk()->assertSee('Kalkulator BMI');
         $this->get(route('tools.immunization'))->assertOk()->assertSee('Jadwal imunisasi anak');
+        $this->get(route('pages.about'))->assertOk()->assertSee('Edukasi kesehatan yang lebih mudah dipahami');
+        $this->get(route('pages.contact'))->assertOk()->assertSee('Hubungi pengelola');
+        $this->get(route('pages.disclaimer'))->assertOk()->assertSee('Peringatan medis');
         $this->get(route('sitemap'))->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     }
 

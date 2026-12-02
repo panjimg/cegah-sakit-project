@@ -26,7 +26,13 @@ class ArticleController extends Controller
     {
         abort_unless($article->status === 'published', 404);
         $article->content = $this->sanitizer->clean($article->content);
+        $relatedArticles = Article::query()
+            ->where('status', 'published')
+            ->whereKeyNot($article->getKey())
+            ->latest()
+            ->limit(3)
+            ->get();
 
-        return view('public.articles.show', compact('article'));
+        return view('public.articles.show', compact('article', 'relatedArticles'));
     }
 }
