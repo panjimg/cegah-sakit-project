@@ -4,15 +4,25 @@
 @section('meta_description', 'Cari informasi pencegahan penyakit, langkah praktis, kuis kesehatan, dan panduan edukasi dalam bahasa Indonesia.')
 
 @section('content')
-    <section class="rounded-3xl bg-gradient-to-br from-teal-800 to-emerald-600 px-6 py-12 text-white sm:px-10 sm:py-16">
-        <p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-teal-100">Pahami. Cegah. Jaga kesehatan.</p>
-        <h1 class="max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">Informasi pencegahan penyakit yang mudah dipahami.</h1>
-        <p class="mt-4 max-w-2xl text-teal-50">Temukan langkah sehari-hari untuk menjaga diri, keluarga, dan lingkungan.</p>
-        <form action="{{ route('diseases.index') }}" method="GET" class="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
-            <label class="sr-only" for="home-search">Cari penyakit, gejala, atau kata kunci</label>
-            <input id="home-search" name="q" value="{{ request('q') }}" maxlength="100" class="min-w-0 flex-1 rounded-xl border-0 px-4 py-3 text-slate-900 focus:ring-2 focus:ring-teal-200" placeholder="Cari penyakit, gejala, atau kata kunci">
-            <button class="rounded-xl bg-white px-6 py-3 font-bold text-teal-900 hover:bg-teal-50" type="submit">Cari informasi</button>
-        </form>
+    <section class="grid gap-8 border-b border-slate-200 pb-10 pt-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(18rem,.75fr)] lg:items-end lg:pb-12 dark:border-slate-800">
+        <div>
+            <p class="text-sm font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">Pusat informasi kesehatan</p>
+            <h1 class="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.5rem] dark:text-white">Langkah sederhana untuk mencegah penyakit.</h1>
+            <p class="mt-5 max-w-[65ch] text-lg leading-8 text-slate-600 dark:text-slate-300">Temukan gejala, faktor risiko, dan tindakan pencegahan yang dapat diterapkan dalam kehidupan sehari-hari.</p>
+            <form action="{{ route('diseases.index') }}" method="GET" class="mt-7 flex max-w-2xl flex-col gap-2 sm:flex-row">
+                <label class="sr-only" for="home-search">Cari penyakit, gejala, atau kata kunci</label>
+                <input id="home-search" name="q" value="{{ request('q') }}" maxlength="100" class="min-h-12 min-w-0 flex-1 rounded-lg border-slate-300 bg-white px-4 text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:ring-teal-700 dark:border-slate-700 dark:bg-slate-900 dark:text-white" placeholder="Cari penyakit atau gejala">
+                <button class="min-h-12 rounded-lg bg-teal-700 px-6 font-bold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2" type="submit">Cari informasi</button>
+            </form>
+        </div>
+        <aside class="border-l-4 border-teal-700 bg-white p-5 dark:border-teal-500 dark:bg-slate-900" aria-label="Akses cepat">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">Akses cepat</p>
+            <div class="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+                <a class="flex min-h-14 items-center justify-between py-3 font-bold text-slate-900 hover:text-teal-700 dark:text-white" href="{{ route('tools.bmi') }}"><span>Kalkulator BMI</span><span aria-hidden="true">→</span></a>
+                <a class="flex min-h-14 items-center justify-between py-3 font-bold text-slate-900 hover:text-teal-700 dark:text-white" href="{{ route('tools.immunization') }}"><span>Jadwal Imunisasi</span><span aria-hidden="true">→</span></a>
+                <a class="flex min-h-14 items-center justify-between py-3 font-bold text-slate-900 hover:text-teal-700 dark:text-white" href="{{ route('quizzes.index') }}"><span>Kuis Harian</span><span aria-hidden="true">→</span></a>
+            </div>
+        </aside>
     </section>
 
     <section class="mt-12">
@@ -20,12 +30,11 @@
             <div><p class="text-sm font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">Jelajahi topik</p><h2 class="mt-1 text-2xl font-bold">Kategori kesehatan</h2></div>
             <a href="{{ route('diseases.index') }}" class="text-sm font-semibold text-teal-700 dark:text-teal-300">Semua penyakit →</a>
         </div>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
             @forelse ($categories as $category)
-                <a href="{{ route('diseases.index', ['category' => $category->slug]) }}" class="rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-teal-300 dark:border-slate-800 dark:bg-slate-900">
-                    <span class="text-2xl" aria-hidden="true">{{ $category->icon ?: '✚' }}</span>
-                    <h3 class="mt-3 font-bold">{{ $category->name }}</h3>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $category->diseases_count }} informasi</p>
+                <a href="{{ route('diseases.index', ['category' => $category->slug]) }}" class="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-teal-700 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <span>{{ $category->name }}</span>
+                    <span class="text-xs text-slate-400">{{ $category->diseases_count }}</span>
                 </a>
             @empty
                 <p class="text-slate-600 dark:text-slate-300">Kategori akan ditampilkan setelah konten tersedia.</p>
@@ -45,15 +54,6 @@
                 <p class="text-slate-600 dark:text-slate-300">Informasi penyakit akan tersedia setelah konten dipublikasikan.</p>
             @endforelse
         </div>
-    </section>
-
-    <section class="mt-12 grid gap-5 md:grid-cols-2">
-        <a href="{{ route('quizzes.index') }}" class="rounded-2xl bg-indigo-50 p-6 dark:bg-indigo-950">
-            <p class="font-bold text-indigo-800 dark:text-indigo-200">Belajar sambil bermain</p><h2 class="mt-2 text-xl font-bold">Coba kuis edukasi</h2><p class="mt-2 text-sm text-indigo-900/80 dark:text-indigo-100/80">Uji pemahaman dan baca pembahasannya.</p>
-        </a>
-        <a href="{{ route('tools.bmi') }}" class="rounded-2xl bg-amber-50 p-6 dark:bg-amber-950">
-            <p class="font-bold text-amber-800 dark:text-amber-200">Alat edukasi</p><h2 class="mt-2 text-xl font-bold">Hitung indeks massa tubuh</h2><p class="mt-2 text-sm text-amber-900/80 dark:text-amber-100/80">BMI hanya gambaran umum, bukan diagnosis kesehatan.</p>
-        </a>
     </section>
 
     <section class="mt-12">

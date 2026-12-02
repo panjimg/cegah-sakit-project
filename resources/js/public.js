@@ -51,3 +51,48 @@ bmiForm?.addEventListener('submit', (event) => {
 
     result.classList.remove('hidden');
 });
+
+document.querySelectorAll('[data-toc-section]').forEach((section) => {
+    section.dataset.observer = 'true';
+});
+
+const tocLinks = document.querySelectorAll('[data-toc-link]');
+if (tocLinks.length) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            tocLinks.forEach((link) => {
+                link.classList.toggle('bg-teal-50', link.getAttribute('href') === `#${entry.target.id}`);
+                link.classList.toggle('text-teal-800', link.getAttribute('href') === `#${entry.target.id}`);
+            });
+        });
+    }, { rootMargin: '-25% 0px -65% 0px' });
+
+    document.querySelectorAll('[data-toc-section]').forEach((section) => observer.observe(section));
+}
+
+document.querySelectorAll('.prevention-check input[type="checkbox"]').forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+        const label = checkbox.closest('.prevention-check');
+        label?.classList.toggle('border-teal-600', checkbox.checked);
+        label?.classList.toggle('bg-teal-50', checkbox.checked);
+    });
+});
+
+document.querySelectorAll('.quiz-option input[type="radio"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+        const fieldset = radio.closest('fieldset');
+        fieldset?.querySelectorAll('.quiz-option').forEach((label) => label.classList.remove('border-teal-600', 'bg-teal-50'));
+        radio.closest('.quiz-option')?.classList.add('border-teal-600', 'bg-teal-50');
+
+        const quizForm = radio.closest('form');
+        const progress = document.querySelector('#quiz-progress');
+        if (quizForm && progress) {
+            const fieldsets = quizForm.querySelectorAll('fieldset');
+            const answered = [...fieldsets].filter((item) => item.querySelector('input[type="radio"]:checked')).length;
+            const percentage = fieldsets.length ? Math.round((answered / fieldsets.length) * 100) : 0;
+            progress.style.width = `${percentage}%`;
+            progress.setAttribute('aria-valuenow', String(percentage));
+        }
+    });
+});

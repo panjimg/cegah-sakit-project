@@ -1,20 +1,22 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false }" class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    <a href="{{ route('home') }}" class="flex h-11 items-center text-lg font-extrabold tracking-tight text-slate-900">
+                        <span class="mr-2 flex h-7 w-7 items-center justify-center rounded-md bg-teal-700 text-sm text-white" aria-hidden="true">+</span>
+                        Cegah<span class="text-teal-700">Sakit</span>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+                <div class="hidden items-center gap-1 sm:-my-px sm:ms-8 sm:flex">
+                    <a class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:text-teal-700" href="{{ route('diseases.index') }}">Penyakit</a>
+                    <a class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:text-teal-700" href="{{ route('articles.index') }}">Artikel</a>
+                    <a class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:text-teal-700" href="{{ route('quizzes.index') }}">Kuis</a>
+                    <a class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:text-teal-700" href="{{ route('tools.bmi') }}">Alat Kesehatan</a>
                 </div>
             </div>
 
