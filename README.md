@@ -1,0 +1,88 @@
+# Pencegahan Penyakit
+
+Aplikasi edukasi kesehatan berbahasa Indonesia untuk mencari informasi pencegahan penyakit. Konten ini bersifat edukasi, bukan pengganti diagnosis, pemeriksaan, atau saran tenaga kesehatan.
+
+## Persyaratan
+
+- PHP 8.1 atau lebih baru dan Composer
+- MySQL 8+ (atau MariaDB yang kompatibel)
+- Node.js dan npm
+- Ekstensi PHP Laravel yang diperlukan, termasuk `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, dan `dom`
+
+## Instalasi lokal
+
+1. Siapkan database kosong, misalnya `pencegahan_penyakit`, lalu salin konfigurasi:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Pasang dependensi PHP dan JavaScript:
+
+   ```powershell
+   composer install
+   npm install
+   ```
+
+3. Isi `.env` dengan koneksi database dan kata sandi admin yang kuat (minimal 12 karakter):
+
+   ```dotenv
+   APP_NAME="Pencegahan Penyakit"
+   APP_URL=http://127.0.0.1:8000
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=pencegahan_penyakit
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ADMIN_DEFAULT_PASSWORD=ganti-dengan-kata-sandi-kuat-minimal-12-karakter
+   ```
+
+   Jangan gunakan contoh kata sandi di atas untuk server atau akun nyata dan jangan commit file `.env`.
+
+4. Buat application key, jalankan migrasi dan seeder, siapkan penyimpanan unggahan, lalu buat aset produksi:
+
+   ```powershell
+   php artisan key:generate
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   npm run build
+   ```
+
+   `migrate:fresh` menghapus semua tabel. Gunakan hanya untuk database lokal yang boleh direset.
+
+5. Jalankan aplikasi:
+
+   ```powershell
+   php artisan serve
+   ```
+
+   Buka `http://127.0.0.1:8000`. Akun admin yang dibuat seeder menggunakan email `admin@example.com` dan nilai `ADMIN_DEFAULT_PASSWORD` dari `.env`; masuk ke `/admin`.
+
+## Pengujian
+
+```powershell
+php artisan test
+vendor\bin\pint --test
+npm run build
+```
+
+Pengujian menggunakan SQLite in-memory agar tidak memerlukan server MySQL. Untuk menjalankan aplikasi, gunakan database yang dikonfigurasi di `.env`.
+
+## Struktur utama
+
+- `app/Http/Controllers/Public` dan `resources/views/public`: halaman publik, pencarian, kuis, kalkulator, serta informasi.
+- `app/Http/Controllers/Admin`, `app/Http/Requests/Admin`, dan `resources/views/admin`: dashboard dan pengelolaan konten.
+- `app/Models` dan `database/migrations`: model, relasi, serta skema basis data.
+- `database/seeders/HealthContentCatalog.php`: katalog 60 penyakit, kategori, kelompok langkah pencegahan, dan sumber rujukan.
+- `database/seeders`: seeder kategori, penyakit, langkah pencegahan, kuis, artikel, serta akun admin.
+- `routes/web.php`: rute publik, autentikasi, dan admin.
+
+Seeder menyediakan 60 penyakit dengan sedikitnya lima langkah pencegahan dan lima kuis per kategori. Rujukan WHO ditautkan pada entri terkait; portal Kementerian Kesehatan disertakan sebagai pintu masuk informasi nasional. Verifikasi kembali setiap konten dan perubahan pedoman melalui WHO, Kementerian Kesehatan RI, serta tenaga kesehatan sebelum dipublikasikan sebagai panduan resmi. Jadwal imunisasi dapat berubah dan harus dicocokkan dengan jadwal nasional terkini.
+
+## Pengembangan lanjutan
+
+- Sediakan API terversi dengan autentikasi dan pembatasan akses yang sesuai.
+- Tambahkan bahasa lain melalui berkas terjemahan dan peninjauan penerjemah kesehatan.
+- Buat pengingat imunisasi yang dapat disesuaikan dengan jadwal nasional dan persetujuan pengguna.
+- Kembangkan PWA dengan cache offline yang aman dan penanda tanggal pembaruan konten.
