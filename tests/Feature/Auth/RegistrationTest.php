@@ -38,7 +38,11 @@ class RegistrationTest extends TestCase
 
         $otp = $this->sentOtp();
         $this->assertMatchesRegularExpression('/^\d{6}$/', $otp);
-        $this->get(route('register.otp'))->assertOk()->assertDontSee($otp);
+        $this->get(route('register.otp'))
+            ->assertOk()
+            ->assertDontSee($otp)
+            ->assertSee('DOMContentLoaded')
+            ->assertSee('resend-countdown');
     }
 
     public function test_registration_rejects_an_existing_email(): void

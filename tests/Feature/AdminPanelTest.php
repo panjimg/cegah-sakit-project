@@ -68,6 +68,38 @@ class AdminPanelTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_edit_disease_with_structured_references(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::factory()->create();
+        $disease = Disease::factory()->create([
+            'category_id' => $category->id,
+            'references' => [
+                ['title' => 'WHO: Panduan kesehatan', 'url' => 'https://example.com/panduan'],
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.diseases.edit', $disease))
+            ->assertOk()
+            ->assertSee('WHO: Panduan kesehatan - https://example.com/panduan');
+
+        $this->put(route('admin.diseases.update', $disease), [
+            'category_id' => $category->id,
+            'name' => $disease->name,
+            'slug' => $disease->slug,
+            'summary' => $disease->summary,
+            'urgency_level' => $disease->urgency_level,
+            'status' => $disease->status,
+            'references_text' => 'WHO: Panduan terbaru - https://example.com/panduan-terbaru',
+        ])->assertRedirect(route('admin.diseases.index'));
+
+        $this->assertSame(
+            ['WHO: Panduan terbaru - https://example.com/panduan-terbaru'],
+            $disease->refresh()->references
+        );
+    }
+
     public function test_article_content_is_sanitized_before_storage_and_public_display(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

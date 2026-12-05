@@ -4,6 +4,20 @@
 @section('content')
     <div class="mx-auto max-w-4xl">
         <h1 class="text-3xl font-extrabold">{{ $disease->exists ? 'Ubah penyakit' : 'Tambah penyakit' }}</h1>
+        @php
+            $referenceLines = collect($disease->references ?? [])
+                ->map(function ($reference) {
+                    if (is_array($reference)) {
+                        return collect([$reference['title'] ?? null, $reference['url'] ?? null])
+                            ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                            ->implode(' - ');
+                    }
+
+                    return is_string($reference) ? $reference : '';
+                })
+                ->filter()
+                ->implode("\n");
+        @endphp
         <form class="mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900" method="POST" enctype="multipart/form-data" action="{{ $disease->exists ? route('admin.diseases.update', $disease) : route('admin.diseases.store') }}">
             @csrf
             @if ($disease->exists) @method('PUT') @endif
@@ -17,7 +31,7 @@
             @foreach (['causes' => 'Penyebab', 'transmission' => 'Cara penularan atau faktor risiko', 'symptoms' => 'Gejala umum', 'risk_groups' => 'Kelompok berisiko', 'when_to_see_doctor' => 'Kapan harus ke dokter'] as $field => $label)
                 <div><label class="mb-1 block font-semibold" for="{{ $field }}">{{ $label }}</label><textarea id="{{ $field }}" name="{{ $field }}" rows="4" maxlength="10000" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950">{{ old($field, $disease->{$field}) }}</textarea></div>
             @endforeach
-            <div><label class="mb-1 block font-semibold" for="references_text">Sumber referensi (satu per baris)</label><textarea id="references_text" name="references_text" rows="4" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950">{{ old('references_text', implode("\n", $disease->references ?? [])) }}</textarea></div>
+            <div><label class="mb-1 block font-semibold" for="references_text">Sumber referensi (satu per baris)</label><textarea id="references_text" name="references_text" rows="4" class="w-full rounded-xl border-slate-300 dark:border-slate-700 dark:bg-slate-950">{{ old('references_text', $referenceLines) }}</textarea></div>
             <div><label class="mb-1 block font-semibold" for="image">Ilustrasi (JPG, PNG, WebP; maks. 3 MB)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm"><p class="mt-1 text-xs text-slate-500">Gambar tidak boleh berisi informasi pribadi pasien.</p>
                 @if ($disease->image)<img class="mt-3 h-24 rounded-lg object-cover" src="{{ asset('storage/'.$disease->image) }}" alt="Ilustrasi {{ $disease->name }}">@endif
             </div>
