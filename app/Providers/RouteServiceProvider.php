@@ -7,6 +7,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -51,6 +52,29 @@ class RouteServiceProvider extends ServiceProvider
 
         RateLimiter::for('quiz', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('registration', function (Request $request) {
+            $email = Str::lower((string) $request->input('email'));
+
+            return [
+                Limit::perHour(10)->by('registration-ip:'.$request->ip()),
+                Limit::perHour(3)->by('registration-email:'.hash('sha256', $email.'|'.$request->ip())),
+            ];
+        });
+
+        RateLimiter::for('otp-verification', function (Request $request) {
+            return [
+                Limit::perMinute(10)->by('otp-verification-ip:'.$request->ip()),
+                Limit::perMinute(10)->by('otp-verification-session:'.hash('sha256', $request->session()->getId())),
+            ];
+        });
+
+        RateLimiter::for('otp-resend', function (Request $request) {
+            return [
+                Limit::perHour(10)->by('otp-resend-ip:'.$request->ip()),
+                Limit::perHour(5)->by('otp-resend-session:'.hash('sha256', $request->session()->getId())),
+            ];
         });
     }
 }

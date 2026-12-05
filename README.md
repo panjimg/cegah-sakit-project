@@ -59,6 +59,27 @@ Aplikasi edukasi kesehatan berbahasa Indonesia untuk mencari informasi pencegaha
 
    Buka `http://127.0.0.1:8000`. Akun admin yang dibuat seeder menggunakan email `admin@example.com` dan nilai `ADMIN_DEFAULT_PASSWORD` dari `.env`; masuk ke `/admin`.
 
+## Registrasi dan email OTP
+
+Pengguna baru baru dibuat setelah kode OTP enam digit yang dikirim ke email berhasil diverifikasi. Kode berlaku lima menit, hanya berlaku satu kali, maksimal lima percobaan, dan permintaan kode baru dibatasi minimal 60 detik. Password selama proses pendaftaran disimpan dalam bentuk hash di tabel `registration_otps`; session hanya menyimpan ID pendaftaran sementara. Data pendaftaran yang belum selesai dibersihkan setelah satu hari melalui scheduler Laravel; pastikan `php artisan schedule:run` dijalankan setiap menit pada server production.
+
+Atur transport email di `.env` tanpa memasukkan kredensial ke source code. Untuk Gmail, gunakan App Password (bukan kata sandi akun Gmail):
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=alamat-email-pengirim@gmail.com
+MAIL_PASSWORD=app-password-smtp
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=alamat-email-pengirim@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Setelah mengubah konfigurasi, jalankan `php artisan config:clear`. Alternatif untuk pengujian lokal adalah Mailpit: gunakan host `mailpit`, port `1025`, tanpa username/password dan tanpa enkripsi, lalu lihat email di antarmuka Mailpit. Mailtrap atau layanan email testing lain dapat digunakan dengan mengganti host, port, username, dan password SMTP sesuai kredensial sandbox. Untuk pengujian otomatis, pengiriman email dipalsukan oleh PHPUnit sehingga tidak memerlukan SMTP sungguhan.
+
+Pada deployment, jalankan migrasi baru dengan `php artisan migrate` (jangan memakai `migrate:fresh` pada database berisi data). Email yang berhasil diverifikasi akan memiliki `email_verified_at`; akun tidak otomatis diloginkan, sehingga pengguna masuk melalui halaman login.
+
 ## Pengujian
 
 ```powershell
