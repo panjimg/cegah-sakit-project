@@ -16,8 +16,9 @@ class DiseaseSeeder extends Seeder
         foreach (HealthContentCatalog::diseases() as $record) {
             $category = Category::query()->where('slug', $record['category'])->firstOrFail();
             $source = $sources[$record['source']] ?? null;
+            $kemenkesSource = $sources['kemenkes'] ?? null;
 
-            if (! $source) {
+            if (! $source || ! $kemenkesSource) {
                 throw new RuntimeException('Sumber referensi belum dikonfigurasi untuk '.$record['name'].'.');
             }
 
@@ -36,10 +37,7 @@ class DiseaseSeeder extends Seeder
                     'status' => 'published',
                     'references' => [
                         ['title' => 'WHO: '.$source[0], 'url' => $source[1]],
-                        [
-                            'title' => 'Kementerian Kesehatan RI: konfirmasikan pedoman dan program nasional terbaru.',
-                            'url' => 'https://www.kemkes.go.id/',
-                        ],
+                        ['title' => $kemenkesSource[0], 'url' => $kemenkesSource[1]],
                     ],
                 ]
             );

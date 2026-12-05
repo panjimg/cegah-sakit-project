@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\Disease;
 use App\Models\PreventionStep;
 use App\Models\Quiz;
@@ -126,6 +126,8 @@ class PublicContentTest extends TestCase
         $this->get(route('articles.index'))
             ->assertOk()
             ->assertSee('Artikel sorotan')
+            ->assertSee('Ruang baca CegahSakit')
+            ->assertSee('Fokus pada pencegahan praktis')
             ->assertSee('menit baca')
             ->assertSee('Terverifikasi Referensi Medis');
 
@@ -135,6 +137,27 @@ class PublicContentTest extends TestCase
             ->assertSee('Sumber &amp; Referensi Medis', false)
             ->assertSee('https://www.who.int/news-room/fact-sheets/detail')
             ->assertSee('Baca juga');
+    }
+
+    public function test_article_excerpts_separate_text_between_html_elements(): void
+    {
+        Article::query()->create([
+            'title' => 'Artikel sorotan',
+            'slug' => 'artikel-sorotan',
+            'content' => '<p>Lingkungan.</p><h3>Tiga langkah utama</h3><ul><li>Menguras wadah</li></ul>',
+            'status' => 'published',
+        ]);
+        Article::query()->create([
+            'title' => 'Artikel lainnya',
+            'slug' => 'artikel-lainnya',
+            'content' => '<p>Pencegahan.</p><p>Cuci tangan sebelum makan.</p>',
+            'status' => 'published',
+        ]);
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee('Lingkungan. Tiga langkah utama Menguras wadah')
+            ->assertSee('Pencegahan. Cuci tangan sebelum makan.');
     }
 
     public function test_quiz_index_shows_question_count_and_empty_favorites_has_catalog_links(): void
