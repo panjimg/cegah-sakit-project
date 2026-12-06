@@ -97,9 +97,10 @@ DB_PORT=port-dari-TiDB
 DB_DATABASE=nama-database
 DB_USERNAME=user-dari-TiDB
 DB_PASSWORD=password-dari-TiDB
+MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 ```
 
-Salin host, port, nama database, dan kredensial persis dari halaman koneksi TiDB. Jika konfigurasi koneksi TiDB mewajibkan CA TLS khusus, sediakan sertifikat CA tersebut di image dan atur `MYSQL_ATTR_SSL_CA` ke path sertifikat itu; jangan masukkan kredensial database ke file yang di-commit. `APP_KEY` harus tetap sama untuk setiap deployment di environment yang sama.
+Salin host, port, nama database, dan kredensial persis dari halaman koneksi TiDB. Image menyediakan CA bundle Linux di path tersebut. Jika `MYSQL_ATTR_SSL_CA` sudah pernah diisi, **ganti nilainya** dari path lokal Windows (misalnya `C:/laragon/...`) menjadi `/etc/ssl/certs/ca-certificates.crt`, lalu redeploy. Jangan masukkan kredensial database ke file yang di-commit. `APP_KEY` harus tetap sama untuk setiap deployment di environment yang sama.
 
 Jalankan migrasi satu kali terhadap database TiDB sebelum menerima trafik, dari lingkungan yang memiliki koneksi ke database:
 

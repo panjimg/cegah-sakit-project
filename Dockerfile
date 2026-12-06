@@ -1,6 +1,9 @@
 FROM dunglas/frankenphp:1-php8.3-bookworm AS base
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && install-php-extensions mbstring pdo_mysql zip
 
 WORKDIR /app
@@ -52,6 +55,7 @@ ENV PORT=80 \
     SESSION_DRIVER=database \
     SESSION_SECURE_COOKIE=true \
     QUEUE_CONNECTION=sync \
+    MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt \
     VIEW_COMPILED_PATH=/tmp/views
 
 USER www-data
