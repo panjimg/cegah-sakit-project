@@ -80,6 +80,37 @@ Setelah mengubah konfigurasi, jalankan `php artisan config:clear`. Alternatif un
 
 Pada deployment, jalankan migrasi baru dengan `php artisan migrate` (jangan memakai `migrate:fresh` pada database berisi data). Email yang berhasil diverifikasi akan memiliki `email_verified_at`; akun tidak otomatis diloginkan, sehingga pengguna masuk melalui halaman login.
 
+## Deployment ke Vercel dengan TiDB
+
+Proyek ini memakai Docker dengan FrankenPHP, sesuai runtime Container Vercel. Hubungkan repositori ke Vercel dengan root directory di root proyek. Jika Vercel memilih framework lain, ubah preset proyek menjadi **Container**. Docker build menjalankan `npm ci` dan `npm run build`, lalu memasang dependensi Composer production.
+
+Atur environment variables berikut di **Vercel > Settings > Environment Variables** untuk Production (dan Preview bila diperlukan):
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:...                       # buat sekali dengan `php artisan key:generate --show`
+APP_URL=https://domain-anda
+DB_CONNECTION=mysql
+DB_HOST=host-dari-TiDB
+DB_PORT=port-dari-TiDB
+DB_DATABASE=nama-database
+DB_USERNAME=user-dari-TiDB
+DB_PASSWORD=password-dari-TiDB
+```
+
+Salin host, port, nama database, dan kredensial persis dari halaman koneksi TiDB. Jika konfigurasi koneksi TiDB mewajibkan CA TLS khusus, sediakan sertifikat CA tersebut di image dan atur `MYSQL_ATTR_SSL_CA` ke path sertifikat itu; jangan masukkan kredensial database ke file yang di-commit. `APP_KEY` harus tetap sama untuk setiap deployment di environment yang sama.
+
+Jalankan migrasi satu kali terhadap database TiDB sebelum menerima trafik, dari lingkungan yang memiliki koneksi ke database:
+
+```powershell
+php artisan migrate --force
+```
+
+Migrasi membuat tabel `sessions` yang dipakai konfigurasi deployment agar login dan session OTP tersimpan di TiDB. Jangan menjalankan `migrate:fresh` di database produksi. Cache proses memakai driver `array`; queue menggunakan `sync`.
+
+Deploy melalui integrasi Git Vercel atau jalankan `vercel deploy --prod` dari root proyek. Sistem berkas container tidak persisten: gambar yang diunggah melalui admin tidak dijamin tersedia setelah instance berganti. Jangan mengandalkan penyimpanan lokal untuk file upload produksi; hubungkan object storage persisten sebelum mengaktifkan upload gambar.
+
 ## Pengujian
 
 ```powershell
