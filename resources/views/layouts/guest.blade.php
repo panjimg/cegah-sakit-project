@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Akses akun Cegah Sehat untuk menyimpan informasi kesehatan dan melanjutkan aktivitas Anda.">
+    <meta name="description" content="Akses akun Cegah Sakit untuk menyimpan informasi kesehatan dan melanjutkan aktivitas Anda.">
     <title>{{ $title }} | Cegah Sakit</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
     <div class="mx-auto flex min-h-screen max-w-7xl flex-col px-4 sm:px-6 lg:px-8">
         <header class="flex min-h-20 items-center justify-between border-b border-slate-200/90 dark:border-slate-800">
-            <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 dark:focus:ring-offset-slate-950" aria-label="Cegah Sehat, kembali ke beranda">
+            <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-2.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 dark:focus:ring-offset-slate-950" aria-label="Cegah Sakit, kembali ke beranda">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950">
                     <x-application-logo class="h-6 w-6 fill-teal-700 dark:fill-teal-300" />
                 </span>
